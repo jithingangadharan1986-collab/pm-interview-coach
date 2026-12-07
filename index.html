@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Interview Coach</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-m:#378ADD;--blue-d:#0C447C;
+  --teal:#085041;--teal-l:#E1F5EE;--teal-m:#1D9E75;
+  --amber:#633806;--amber-l:#FAEEDA;--amber-m:#BA7517;
+  --gray-100:#F0F0F0;--gray-200:#E0E0E0;--gray-400:#999;--gray-600:#555;
+  --text:#1a1a1a;--text-m:#555;--text-l:#999;
+  --bg:#fff;--bg2:#F8F8F8;--border:#E0E0E0;
+  --r:8px;--rl:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif
+}
+body{font-family:var(--font);color:var(--text);background:#EDEDED;min-height:100vh}
+.page{max-width:720px;margin:0 auto;padding:2rem 1rem}
+.header{text-align:center;margin-bottom:1.5rem}
+.header h1{font-size:22px;font-weight:600;color:var(--blue-d);margin-bottom:4px}
+.header p{font-size:13px;color:var(--text-m)}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:12px}
+.cp{padding:1.25rem}
+.screen{display:none}.screen.active{display:block}
+label.lbl{display:block;font-size:12px;font-weight:600;color:var(--text-m);margin-bottom:6px}
+input[type=text],textarea{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border-color .15s}
+input[type=text]:focus,textarea:focus{border-color:var(--blue-m)}
+textarea{resize:vertical;line-height:1.6}
+textarea:disabled{background:var(--bg2);color:var(--text-l);cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:var(--bg);color:var(--text);transition:all .15s}
+.btn:hover{background:var(--bg2)}
+.btn-p{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+.btn-p:hover{background:var(--blue)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;display:inline-block}
+.b-blue{background:var(--blue-l);color:var(--blue-d)}
+.b-teal{background:var(--teal-l);color:var(--teal)}
+.b-amber{background:var(--amber-l);color:var(--amber)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.tbtn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--text-m);cursor:pointer;text-align:left;line-height:1.5;font-family:var(--font);transition:all .15s}
+.tbtn:hover,.tbtn.sel{background:var(--blue-l);border-color:var(--blue-m);color:var(--blue-d)}
+.tlbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.7;margin-bottom:3px}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:8px 1rem;background:var(--bg2);border-bottom:1px solid var(--border)}
+.prow{display:flex;gap:5px;padding:8px 1rem;border-bottom:1px solid var(--border)}
+.ps{flex:1;height:3px;border-radius:2px;background:var(--gray-200);transition:background .3s}
+.pd{background:var(--blue-m)}.pc{background:var(--teal-m)}
+.chat{padding:1rem;min-height:300px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+.av-c{background:var(--blue-l);color:var(--blue-d)}
+.av-u{background:var(--gray-100);color:var(--gray-600)}
+.bub{max-width:86%;padding:9px 13px;border-radius:var(--rl);font-size:13px;line-height:1.65}
+.bub.coach{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+.bub.user{background:var(--blue-l);border:1px solid #B5D4F4;color:var(--blue-d);border-bottom-right-radius:4px}
+.irow{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}
+.irow textarea{min-height:58px;margin:0}
+.sc-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sc-lbl{font-size:11px;color:var(--text-m);width:78px;flex-shrink:0}
+.sc-track{flex:1;height:4px;background:var(--gray-200);border-radius:2px;overflow:hidden}
+.sc-fill{height:100%;border-radius:2px;transition:width .6s}
+.g{background:#1D9E75}.m{background:#BA7517}.r{background:#E24B4A}
+.sc-num{font-size:11px;font-weight:600;width:24px;text-align:right}
+.fbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-m);margin:10px 0 4px}
+.fbt{font-size:13px;line-height:1.65;color:var(--text)}
+.fbeg{font-size:13px;line-height:1.65;font-style:italic;background:var(--bg2);padding:8px 10px;border-radius:var(--r);border-left:2px solid var(--teal-m);color:var(--text)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--gray-400);animation:bop 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.tip{border-left:2px solid var(--teal-m);padding:9px 13px;background:var(--teal-l);color:var(--teal);font-size:12px;line-height:1.55;border-radius:0;margin-bottom:10px}
+.warn-box{color:#993C1D;font-size:12px;margin-top:8px;padding:8px 12px;background:#FAECE7;border-radius:var(--r)}
+.mic-btn{flex-shrink:0;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;align-self:flex-end;transition:all .15s;padding:0}
+.mic-btn:hover{background:var(--bg2)}
+.mic-btn.recording{background:#FAECE7;border-color:#E24B4A;animation:pulse 1.2s infinite}
+.mic-btn:disabled{opacity:.35;cursor:not-allowed}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(226,75,74,.3)}50%{box-shadow:0 0 0 6px rgba(226,75,74,0)}}
+.chip{display:flex;align-items:center;gap:10px;padding:10px 1rem;background:var(--bg2);border-bottom:1px solid var(--border)}
+.chip-av{width:30px;height:30px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue-d);flex-shrink:0}
+.chip-info{flex:1;min-width:0}
+.chip-name{font-size:13px;font-weight:600;color:var(--text)}
+.chip-sub{font-size:11px;color:var(--text-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock-sep{border-top:1px solid var(--border);margin-top:14px;padding-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.mock-sep p{font-size:12px;color:var(--text-m);line-height:1.5;flex:1;min-width:180px}
+.mock-prog{font-size:11px;font-weight:700;color:var(--blue-d);background:var(--blue-l);padding:3px 10px;border-radius:20px;display:none}
+.sum-hdr{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sum-score{display:flex;align-items:baseline;gap:5px}
+.sum-score .big{font-size:36px;font-weight:700}
+.sum-q{padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.sum-q:last-child{border-bottom:none}
+.sum-qlbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-m);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.sum-qtxt{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;line-height:1.5}
+.sum-atxt{font-size:12px;color:var(--text-m);line-height:1.55;background:var(--bg2);padding:8px 10px;border-radius:var(--r);margin-bottom:8px;border-left:2px solid var(--gray-200)}
+.prog-card{display:none}.prog-card.has-data{display:block}
+.chart-area{padding:0.75rem 1.25rem 1rem}
+.chart-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.chart-hdr span:first-child{font-size:12px;font-weight:600;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em}
+.chart-hdr span:last-child{font-size:11px;color:var(--text-m)}
+.ws-sep{border-top:1px solid var(--border);margin-top:10px;padding-top:10px}
+.ws-dim{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ws-lbl{font-size:11px;color:var(--text-m);width:82px;flex-shrink:0}
+.ws-tips{background:var(--blue-l);border-radius:var(--r);padding:10px 12px;margin-top:10px;font-size:12px;line-height:1.65;color:var(--blue-d)}
+.ws-tips b{display:block;margin-bottom:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+@media print{
+  body{background:#fff}
+  .header p,.chip,.sbar,.prow,.irow,.tgrid,.mock-sep,.tip,.screen#s-coach,.screen#s-setup,[onclick]{display:none!important}
+  .screen#s-summary{display:block!important}
+  .card{border:1px solid #ccc;box-shadow:none;page-break-inside:avoid}
+  .sum-q{page-break-inside:avoid}
+  .print-hide{display:none!important}
+  .page{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <h1>PM Interview Coach</h1>
+  <p>AI-powered practice personalised to your experience. Answer questions. Get scored feedback.</p>
+</div>
+
+<div class="screen active" id="s-setup">
+<div class="card">
+<div class="cp">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <span style="font-size:15px;font-weight:600">Set up your profile</span>
+    <span class="badge b-blue">Step 1 of 2</span>
+  </div>
+  <p style="font-size:13px;color:var(--text-m);margin-bottom:16px;line-height:1.6">The AI coach personalises every question and feedback to your actual experience. Paste your resume summary or write a few sentences about your background.</p>
+  <div style="margin-bottom:12px">
+    <label class="lbl">Your name</label>
+    <input type="text" id="u-name" placeholder="e.g. Priya Sharma">
+  </div>
+  <div style="margin-bottom:12px">
+    <label class="lbl">Your PM background <span style="font-weight:400;opacity:.7">(paste resume summary or describe your experience)</span></label>
+    <textarea id="u-profile" rows="6" placeholder="Example: Senior PM with 7 years in enterprise SaaS. Currently leading a B2B analytics platform. Previously shipped an AI recommendation engine that improved retention by 22%. Engineering background. Targeting Senior PM roles at Google and Salesforce."></textarea>
+  </div>
+  <div style="margin-bottom:16px">
+    <label class="lbl">Target companies <span style="font-weight:400;opacity:.7">(optional)</span></label>
+    <input type="text" id="u-targets" placeholder="e.g. Google, Microsoft, Salesforce, Freshworks">
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-p" onclick="setupDone()">Start practising &rarr;</button>
+    <button class="btn" onclick="useDemo()">Use demo profile</button>
+  </div>
+  <div id="setup-warn" class="warn-box" style="display:none">Please enter your name and at least a brief background (30+ characters) before continuing.</div>
+</div>
+</div>
+</div>
+
+<div class="screen" id="s-coach">
+<div class="card">
+  <div class="chip">
+    <div class="chip-av" id="chip-av">JG</div>
+    <div class="chip-info">
+      <div class="chip-name" id="chip-name">Jithin</div>
+      <div class="chip-sub" id="chip-sub"></div>
+    </div>
+    <button class="btn" style="font-size:11px;padding:5px 10px" onclick="goBack()">Edit profile</button>
+  </div>
+  <div class="cp" style="padding-top:1rem">
+    <p style="font-size:12px;font-weight:600;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Choose a topic to practise</p>
+    <div class="tgrid" id="tgrid">
+      <button class="tbtn" data-t="resume"><div class="tlbl">Resume deep-dive</div>"Walk me through your experience"</button>
+      <button class="tbtn" data-t="product"><div class="tlbl">Product sense</div>"How would you improve X"</button>
+      <button class="tbtn" data-t="metrics"><div class="tlbl">Metrics &amp; data</div>"How do you measure success"</button>
+      <button class="tbtn" data-t="ai"><div class="tlbl">AI &amp; technical</div>"How do you work with ML teams"</button>
+      <button class="tbtn" data-t="behavioral"><div class="tlbl">Behavioural</div>"Tell me about a failure"</button>
+      <button class="tbtn" data-t="leadership"><div class="tlbl">Leadership</div>"How do you influence without authority"</button>
+    </div>
+    <div class="mock-sep">
+      <p>Ready for the full thing? Mock interviews string 5 questions across different topics and give you a combined report at the end.</p>
+      <button class="btn btn-p" onclick="startMock()" style="white-space:nowrap;flex-shrink:0">&#9654; Mock Interview</button>
+    </div>
+  </div>
+</div>
+
+<div class="card prog-card" id="prog-card">
+  <div class="chart-area">
+    <div class="chart-hdr">
+      <span>Your progress</span>
+      <span id="prog-count"></span>
+    </div>
+    <div id="prog-chart"></div>
+    <div id="weak-spots"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="sbar">
+    <span class="badge b-blue" id="sbadge">Choose a topic above</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="mock-prog" id="mock-prog">Question 1 of 5</span>
+      <button class="btn" style="font-size:11px;padding:4px 10px" id="newqbtn" onclick="resetSess()">New question</button>
+    </div>
+  </div>
+  <div class="prow">
+    <div class="ps" id="p0"></div><div class="ps" id="p1"></div><div class="ps" id="p2"></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="irow">
+    <textarea id="ans" rows="3" disabled placeholder="Choose a topic to begin..."></textarea>
+    <button class="mic-btn" id="micbtn" onclick="toggleMic()" disabled title="Speak your answer">
+      <svg id="mic-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <button class="btn btn-p" id="sbtn" onclick="sendAns()" disabled style="align-self:flex-end;white-space:nowrap">Send</button>
+  </div>
+</div>
+
+<div id="tip-area" style="display:none"></div>
+</div>
+
+<div class="screen" id="s-summary">
+<div class="card">
+  <div class="sum-hdr">
+    <div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:2px" id="sum-title">Mock Interview Report</div>
+      <div style="font-size:12px;color:var(--text-m)" id="sum-date"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="sum-score">
+        <span class="big" id="sum-big">—</span>
+        <span style="font-size:14px;color:#888">/10</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" class="print-hide">
+        <button class="btn" onclick="exportPDF()" style="font-size:12px;padding:6px 12px">&#x2913; Export PDF</button>
+        <button class="btn btn-p" onclick="show('s-coach');resetSess()" style="font-size:12px;padding:6px 12px">New session</button>
+      </div>
+    </div>
+  </div>
+  <div id="sum-body"></div>
+</div>
+</div>
+
+</div>
+<script>
+const DEMO={name:'Jithin Gangadharan',profile:`Senior Product Manager with 14 years in enterprise SaaS. Currently at Nagarro leading two live AI products simultaneously:\n1. Spruce: B2C AI grocery platform with recipe recommendation engine, conversational shopping interface (LLM + RAG), and personalisation engine. North star: average basket value per session.\n2. DSD (Direct Store Delivery): supply chain platform with intelligent route optimisation, real-time warehouse admin dashboard, ePOD (offline-first), and field-first mobile app for van sellers.\nPreviously at Robert Bosch (2021-2024): owned 3-year roadmap for AI-driven CRM platform — 25% adoption uplift, 40% service resolution improvement. At Cognizant (2019-2021): led 0-to-1 AI CPQ initiative — 30% quote time reduction, 5% revenue growth. Engineering background: started as Senior Software Engineer.`,targets:'Microsoft Dynamics 365, Salesforce India, Tekion, Freshworks, SAP Labs'};
+const QS={resume:["Walk me through a product you built from 0 to 1 — what was the problem, what did you build, and what happened?","Tell me about the most impactful product decision you made in the last 12 months and how you measured its impact.","Walk me through a time you had to kill a feature or initiative. How did you make that call?","You have worked across multiple roles and companies. What is the thread that connects them?"],product:["How would you improve the experience for enterprise CRM users — pick a platform you know well.","Design an AI feature for a supply chain or delivery platform. Walk me through your process.","How would you approach building a product for a user segment you know nothing about?","A competitor just launched a feature getting a lot of attention. How do you decide whether to build something similar?"],metrics:["How do you define your north star metric for a product you own? Walk me through a real example.","You notice adoption of a new AI feature drops 40% in week 3 after launch. Walk me through your investigation.","What is the difference between a north star metric and a guardrail metric? Give me a real example from your work.","How do you decide which metrics to track before a feature launches vs. after?"],ai:["What is the difference between how you approach building a rule-based feature vs. an ML-powered feature?","How do you decide when NOT to use AI for a feature?","Walk me through how you worked with a data science or engineering team on an AI feature — what did you own vs. what did they own?","How do you decide when an AI model is good enough to ship?"],behavioral:["Tell me about a time you had to say no to a senior stakeholder. How did you handle it?","Describe a product you shipped that failed or underperformed. What did you learn?","Tell me about your biggest career mistake and what you learned from it.","How do you manage competing priorities when everyone thinks their work is most important?"],leadership:["How do you develop junior PMs on your team?","Describe a time you had to influence a decision without formal authority.","How do you handle a situation where engineering disagrees with your product direction?","Tell me about a time you had to align multiple stakeholders with conflicting priorities."]};
+const TIPS={resume:"Tip: Lead with the user problem, not the feature. Use specific metrics. End with what you learned.",product:"Tip: User problem first, then hypothesis, then solution, then metrics, then validation. Never list features without a problem.",metrics:"Tip: Always mention north star AND guardrail metrics. That distinction signals senior PM thinking.",ai:"Tip: Be explicit about what you owned vs. what engineering owned. That boundary is what interviewers probe.",behavioral:"Tip: STAR structure — Situation, Task, Action, Result. End with one sharp memorable lesson.",leadership:"Tip: Be specific. A concrete exercise or moment beats a stated principle every time."};
+let prof={name:'',text:'',targets:''};
+let sess={topic:null,q:null,qi:0,mode:'idle'};
+function useDemo(){document.getElementById('u-name').value=DEMO.name;document.getElementById('u-profile').value=DEMO.profile;document.getElementById('u-targets').value=DEMO.targets;setupDone();}
+function setupDone(){const n=document.getElementById('u-name').value.trim(),t=document.getElementById('u-profile').value.trim();if(!n||t.length<30){document.getElementById('setup-warn').style.display='block';return;}document.getElementById('setup-warn').style.display='none';prof={name:n,text:t,targets:document.getElementById('u-targets').value.trim()};const ini=n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();document.getElementById('chip-av').textContent=ini;document.getElementById('chip-name').textContent=n.split(' ')[0];document.getElementById('chip-sub').textContent=t.slice(0,90)+(t.length>90?'...':'');show('s-coach');renderProgress();}
+function goBack(){show('s-setup');document.getElementById('u-name').value=prof.name;document.getElementById('u-profile').value=prof.text;document.getElementById('u-targets').value=prof.targets;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function buildSys(){let s=`You are a senior PM interview coach helping ${prof.name} practise for PM interviews.\n\nTheir background:\n${prof.text}`;if(prof.targets)s+=`\n\nThey are targeting: ${prof.targets}`;s+=`\n\nAlways reference their actual experience when relevant. Be specific and honest. If they miss an opportunity to reference something relevant from their profile, point it out specifically.`;return s;}
+async function callClaude(content,extra){const sys=buildSys()+(extra?'\n\n'+extra:'');const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:1000,system:sys,messages:[{role:'user',content}]})});const d=await r.json();if(d.error)throw new Error(d.error.message);return d.content?.[0]?.text||'';}
+function addMsg(role,html){const c=document.getElementById('chat'),ini=role==='coach'?'AI':prof.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),d=document.createElement('div');d.className='msg '+role;d.innerHTML=`<div class="av av-${role==='coach'?'c':'u'}">${ini}</div><div class="bub ${role}">${html}</div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function showTyping(){const c=document.getElementById('chat'),d=document.createElement('div');d.className='msg coach';d.id='typ';d.innerHTML=`<div class="av av-c">AI</div><div class="bub coach" style="display:flex;gap:5px;align-items:center"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function rmTyping(){const e=document.getElementById('typ');if(e)e.remove();}
+function setStat(txt,cls){const b=document.getElementById('sbadge');b.textContent=txt;b.className='badge '+cls;}
+function setProg(n){['p0','p1','p2'].forEach((id,i)=>{document.getElementById(id).className='ps'+(i<n?' pd':i===n?' pc':'');});}
+function disInput(){document.getElementById('ans').disabled=true;document.getElementById('sbtn').disabled=true;const m=document.getElementById('micbtn');m.disabled=true;if(isRecording)stopMic();}
+document.getElementById('tgrid').addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(!b||sess.mode!=='idle')return;document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sess.topic=b.dataset.t;startSess();});
+function startSess(){const qs=QS[sess.topic];sess.qi=Math.floor(Math.random()*qs.length);sess.q=qs[sess.qi];sess.mode='question';document.getElementById('chat').innerHTML='';const ta=document.getElementById('tip-area');ta.innerHTML=`<div class="tip">${TIPS[sess.topic]}</div>`;ta.style.display='block';setStat('Interview question','b-blue');setProg(0);const lbl=document.querySelector('.tbtn.sel .tlbl')?.textContent?.toLowerCase()||sess.topic;addMsg('coach',`Let's practise <strong>${lbl}</strong> questions. Here is your question:`);setTimeout(()=>{addMsg('coach',`<strong>${sess.q}</strong><br><br>Answer as you would in a real interview — naturally, not scripted.`);sess.mode='answer';setStat('Your turn to answer','b-teal');setProg(1);enInput('Type your answer as you would say it in a real interview...');},600);}
+async function sendAns(){const ta=document.getElementById('ans'),ans=ta.value.trim();if(ans.length<20){ta.placeholder='Please give a fuller answer — at least 2-3 sentences...';return;}disInput();addMsg('user',ans.replace(/\n/g,'<br>'));sess.mode='scoring';setStat('Reviewing your answer...','b-amber');setProg(2);showTyping();
+const instr=`You are evaluating a PM interview answer from ${prof.name}.\nThe question was: "${sess.q}"\nScore on three dimensions (each 1-10):\n1. Structure — clear and logically organised?\n2. Specificity — concrete examples and real metrics from their background?\n3. Impact — demonstrates product thinking, outcomes, learnings?\nIMPORTANT: Reference their ACTUAL experience in feedback. If they missed an opportunity to reference something relevant from their profile, name it specifically.\nRespond EXACTLY in this format:\nSCORES:X:Y:Z\nSTRENGTHS: [2-3 specific things done well]\nIMPROVE: [2-3 specific actionable suggestions]\nEXAMPLE: [One specific sentence they could add to strengthen the answer]\nOVERALL: [1-2 sentence honest assessment]`;
+try{const resp=await callClaude(`Question: ${sess.q}\n\nAnswer: ${ans}`,instr);rmTyping();const sm=resp.match(/SCORES:(\d+):(\d+):(\d+)/);const s1=sm?parseInt(sm[1]):6,s2=sm?parseInt(sm[2]):6,s3=sm?parseInt(sm[3]):6;const avg=(Math.round((s1+s2+s3)/3*10)/10).toFixed(1);const fc=n=>n>=7?'g':n>=5?'m':'r';const tc=n=>n>=7?'#085041':n>=5?'#633806':'#712B13';const stren=(resp.match(/STRENGTHS:(.*?)(?=IMPROVE:|$)/s)?.[1]||'').trim(),impr=(resp.match(/IMPROVE:(.*?)(?=EXAMPLE:|$)/s)?.[1]||'').trim(),ex=(resp.match(/EXAMPLE:(.*?)(?=OVERALL:|$)/s)?.[1]||'').trim(),over=(resp.match(/OVERALL:(.*?)$/s)?.[1]||'').trim();let h=`<div style="display:flex;align-items:baseline;gap:6px;margin-bottom:10px"><span style="font-size:26px;font-weight:600;color:${tc(parseFloat(avg))}">${avg}</span><span style="font-size:13px;color:#888">/10 overall</span></div>`;[[s1,'Structure'],[s2,'Specificity'],[s3,'Impact']].forEach(([s,l])=>{h+=`<div class="sc-row"><span class="sc-lbl">${l}</span><div class="sc-track"><div class="sc-fill ${fc(s)}" style="width:${s*10}%"></div></div><span class="sc-num" style="color:${tc(s)}">${s}</span></div>`;});if(stren)h+=`<div class="fbl">What worked</div><div class="fbt">${stren.replace(/\n/g,'<br>')}</div>`;if(impr)h+=`<div class="fbl">What to improve</div><div class="fbt">${impr.replace(/\n/g,'<br>')}</div>`;if(ex)h+=`<div class="fbl">Try adding this</div><div class="fbeg">${ex}</div>`;if(over)h+=`<div style="margin-top:8px;font-size:13px;color:#666;line-height:1.6">${over}</div>`;if(mock.active){mock.results.push({topic:sess.topic,q:sess.q,answer:ans,s1,s2,s3,avg:parseFloat(avg),strengths:stren,improve:impr,example:ex,overall:over});const isLast=mock.current===4;h+=`<div style="display:flex;gap:8px;margin-top:12px"><button onclick="mockNext()" style="font-size:12px;padding:6px 13px;border:1px solid #378ADD;border-radius:8px;background:#E6F1FB;cursor:pointer;font-family:inherit;color:#0C447C">${isLast?'See results \u2192':'Next question \u2192'}</button></div>`;}else{h+=`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button onclick="tryAgain()" style="font-size:12px;padding:6px 13px;border:1px solid #ddd;border-radius:8px;background:transparent;cursor:pointer;font-family:inherit">Try again</button><button onclick="nextQ()" style="font-size:12px;padding:6px 13px;border:1px solid #378ADD;border-radius:8px;background:#E6F1FB;cursor:pointer;font-family:inherit;color:#0C447C">Next question &rarr;</button></div>`;}addMsg('coach',h);setProg(3);}catch(e){rmTyping();addMsg('coach',`Something went wrong: ${e.message}. Please try again.`);enInput();}sess.mode='idle';}
+function tryAgain(){document.getElementById('chat').innerHTML='';sess.mode='answer';setStat('Try again','b-teal');setProg(0);addMsg('coach',`Let's try that one again. Incorporate the feedback this time.<br><br><strong>${sess.q}</strong>`);setProg(1);enInput('Your improved answer...');}
+function nextQ(){const qs=QS[sess.topic];sess.qi=(sess.qi+1)%qs.length;sess.q=qs[sess.qi];document.getElementById('chat').innerHTML='';sess.mode='question';setStat('Interview question','b-blue');setProg(0);addMsg('coach','Good work. Next question:');setTimeout(()=>{addMsg('coach',`<strong>${sess.q}</strong><br><br>Answer naturally.`);sess.mode='answer';setStat('Your turn','b-teal');setProg(1);enInput();},500);}
+function resetSess(){document.getElementById('chat').innerHTML='';document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('sel'));document.getElementById('tip-area').style.display='none';sess={topic:null,q:null,qi:0,mode:'idle'};setStat('Choose a topic above','b-blue');setProg(0);disInput();document.getElementById('ans').placeholder='Choose a topic to begin...';}
+document.getElementById('ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAns();}});
+
+// Mock interview
+const MOCK_TOPICS=['resume','product','metrics','ai','behavioral','leadership'];
+const TOPIC_LABELS={resume:'Resume deep-dive',product:'Product sense',metrics:'Metrics & data',ai:'AI & technical',behavioral:'Behavioural',leadership:'Leadership'};
+let mock={active:false,topics:[],questions:[],results:[],current:0};
+
+function startMock(){
+  resetSess();
+  mock.active=true;
+  mock.current=0;
+  mock.results=[];
+  // shuffle topics and pick 5
+  const shuffled=[...MOCK_TOPICS].sort(()=>Math.random()-.5).slice(0,5);
+  mock.topics=shuffled;
+  mock.questions=shuffled.map(t=>{const qs=QS[t];return qs[Math.floor(Math.random()*qs.length)];});
+  document.getElementById('mock-prog').style.display='inline-block';
+  document.getElementById('newqbtn').textContent='Quit mock';
+  document.getElementById('newqbtn').onclick=()=>{mock.active=false;document.getElementById('mock-prog').style.display='none';document.getElementById('newqbtn').textContent='New question';document.getElementById('newqbtn').onclick=resetSess;resetSess();};
+  runMockQ();
+}
+
+function runMockQ(){
+  const i=mock.current,t=mock.topics[i],q=mock.questions[i];
+  sess.topic=t;sess.q=q;sess.mode='question';
+  document.getElementById('chat').innerHTML='';
+  document.getElementById('tip-area').style.display='none';
+  document.getElementById('mock-prog').textContent=`Question ${i+1} of 5`;
+  setStat(`${TOPIC_LABELS[t]}','b-blue`,'b-blue');
+  setStat(TOPIC_LABELS[t],'b-blue');
+  setProg(0);
+  addMsg('coach',`<strong>Question ${i+1} of 5 — ${TOPIC_LABELS[t]}</strong>`);
+  setTimeout(()=>{addMsg('coach',`<strong>${q}</strong><br><br>Answer as you would in a real interview.`);sess.mode='answer';setStat('Your turn','b-teal');setProg(1);enInput();},500);
+}
+
+function mockNext(){
+  mock.current++;
+  if(mock.current<5){runMockQ();}
+  else{mock.active=false;document.getElementById('mock-prog').style.display='none';document.getElementById('newqbtn').textContent='New question';document.getElementById('newqbtn').onclick=resetSess;showSummary();}
+}
+
+function showSummary(){
+  const total=mock.results.reduce((a,r)=>a+r.avg,0);
+  const overall=(total/mock.results.length).toFixed(1);
+  const tc=n=>n>=7?'#085041':n>=5?'#633806':'#712B13';
+  document.getElementById('sum-title').textContent=`${prof.name} — Mock Interview Report`;
+  document.getElementById('sum-date').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sum-big').textContent=overall;
+  document.getElementById('sum-big').style.color=tc(parseFloat(overall));
+  let body='';
+  mock.results.forEach((r,i)=>{
+    const fc=n=>n>=7?'g':n>=5?'m':'r';
+    body+=`<div class="sum-q">
+      <div class="sum-qlbl"><span>${i+1}</span><span class="badge b-blue" style="font-size:10px">${TOPIC_LABELS[r.topic]}</span></div>
+      <div class="sum-qtxt">${r.q}</div>
+      <div class="sum-atxt">${r.answer.replace(/\n/g,'<br>')}</div>
+      <div style="display:flex;gap:12px;margin-bottom:6px;flex-wrap:wrap">
+        ${[['Structure',r.s1],['Specificity',r.s2],['Impact',r.s3]].map(([l,s])=>`<div class="sc-row" style="flex:1;min-width:120px"><span class="sc-lbl">${l}</span><div class="sc-track"><div class="sc-fill ${fc(s)}" style="width:${s*10}%"></div></div><span class="sc-num" style="color:${tc(s)}">${s}</span></div>`).join('')}
+      </div>
+      ${r.strengths?`<div class="fbl">What worked</div><div class="fbt" style="font-size:12px">${r.strengths.replace(/\n/g,'<br>')}</div>`:''}
+      ${r.improve?`<div class="fbl">What to improve</div><div class="fbt" style="font-size:12px">${r.improve.replace(/\n/g,'<br>')}</div>`:''}
+    </div>`;
+  });
+  document.getElementById('sum-body').innerHTML=body;
+  const avgS1=mock.results.reduce((a,r)=>a+r.s1,0)/mock.results.length;
+  const avgS2=mock.results.reduce((a,r)=>a+r.s2,0)/mock.results.length;
+  const avgS3=mock.results.reduce((a,r)=>a+r.s3,0)/mock.results.length;
+  saveSession(parseFloat(overall),{s1:avgS1,s2:avgS2,s3:avgS3});
+  renderProgress();
+  show('s-summary');
+}
+
+function exportPDF(){window.print();}
+
+// Progress tracker
+function getHistory(){try{const r=localStorage.getItem('pmcoach_hist');if(!r)return[];return JSON.parse(r).filter(s=>s.name===prof.name);}catch(e){return[];}}
+function saveSession(score,dims){try{const r=localStorage.getItem('pmcoach_hist');const all=r?JSON.parse(r):[];all.push({name:prof.name,score,dims,date:Date.now()});localStorage.setItem('pmcoach_hist',JSON.stringify(all));}catch(e){}}
+function renderProgress(){
+  const hist=getHistory().slice(-12);
+  const card=document.getElementById('prog-card');
+  if(!card)return;
+  if(hist.length<1){card.classList.remove('has-data');return;}
+  card.classList.add('has-data');
+  document.getElementById('prog-count').textContent=`${hist.length} session${hist.length!==1?'s':''}`;
+  const W=600,H=110,pl=28,pr=10,pt=16,pb=26,cw=W-pl-pr,ch=H-pt-pb;
+  const n=hist.length;
+  const xOf=i=>n>1?pl+i*(cw/(n-1)):pl+cw/2;
+  const yOf=s=>pt+ch-(Math.min(s,10)/10)*ch;
+  const dc=s=>s>=7?'#1D9E75':s>=5?'#BA7517':'#E24B4A';
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible;display:block">`;
+  [3,5,7,10].forEach(v=>{const y=yOf(v);svg+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#E8E8E8" stroke-width="1"/><text x="${pl-4}" y="${y+3.5}" font-size="8.5" fill="#bbb" text-anchor="end">${v}</text>`;});
+  if(n>1){const pts=hist.map((s,i)=>`${xOf(i)},${yOf(s.score)}`).join(' ');svg+=`<polyline points="${pts}" fill="none" stroke="#378ADD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;}
+  const showLabel=i=>n<=6||(i===0||i===n-1||i%Math.ceil(n/5)===0);
+  hist.forEach((s,i)=>{const x=xOf(i),y=yOf(s.score);const d=new Date(s.date);const dl=`${d.getDate()} ${months[d.getMonth()]}`;svg+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${dc(s.score)}" stroke="#fff" stroke-width="1.5"/>`;svg+=`<text x="${x}" y="${y-8}" font-size="9.5" font-weight="700" fill="${dc(s.score)}" text-anchor="middle">${s.score.toFixed(1)}</text>`;if(showLabel(i))svg+=`<text x="${x}" y="${H-3}" font-size="8.5" fill="#aaa" text-anchor="middle">${dl}</text>`;});
+  const last=hist[hist.length-1];const trend=hist.length>1?last.score-hist[hist.length-2].score:0;const trendTxt=trend>0?`+${trend.toFixed(1)} from last`:(trend<0?`${trend.toFixed(1)} from last`:'Same as last');const trendCol=trend>0?'#1D9E75':trend<0?'#E24B4A':'#999';svg+=`<text x="${W-pr}" y="${pt-2}" font-size="9" fill="${trendCol}" text-anchor="end">${trendTxt}</text>`;
+  svg+='</svg>';
+  document.getElementById('prog-chart').innerHTML=svg;
+  renderWeakSpots();
+}
+
+function renderWeakSpots(){
+  const hist=getHistory().filter(s=>s.dims);
+  const el=document.getElementById('weak-spots');
+  if(!el)return;
+  if(hist.length<2){el.innerHTML='';return;}
+  const n=hist.length;
+  const avg=key=>hist.reduce((a,s)=>a+(s.dims[key]||0),0)/n;
+  const as1=avg('s1'),as2=avg('s2'),as3=avg('s3');
+  const dims=[['Structure',as1],['Specificity',as2],['Impact',as3]];
+  const weakIdx=dims.reduce((mi,d,i)=>d[1]<dims[mi][1]?i:mi,0);
+  const weakName=dims[weakIdx][0];
+  const WS_TIPS={
+    Structure:[
+      'Open every answer by framing the problem first — before diving into what you did.',
+      'Name the framework you\'re using: STAR, Problem-Solution-Metric, or your own — then stick to it.',
+      'Signpost transitions out loud: "Let me start with the problem, then the decision, then the outcome."'
+    ],
+    Specificity:[
+      'Every claim needs a number — swap "significant improvement" for the actual metric.',
+      'Ground abstract statements in your own work: the actual product, team size, or timeline from your background.',
+      'When you can\'t share exact figures, give a proxy: "We tracked this via DAU — it moved from the low hundreds to mid-thousands."'
+    ],
+    Impact:[
+      'End every story with the user outcome, not just the business metric — what changed for the person?',
+      'Include what you learned, not just what happened — that signals senior PM thinking to interviewers.',
+      'Distinguish causation from correlation: "We shipped this and retention improved — we believe it was because…"'
+    ]
+  };
+  const fc=s=>s>=7?'g':s>=5?'m':'r';
+  const tc=s=>s>=7?'#085041':s>=5?'#633806':'#712B13';
+  let h='<div class="ws-sep">';
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px"><span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-m)">Dimension averages</span><span style="font-size:10px;color:var(--text-l)">across ${n} session${n!==1?'s':''}</span></div>`;
+  dims.forEach(([lbl,score])=>{
+    const isWeak=lbl===weakName;
+    h+=`<div class="ws-dim"><span class="ws-lbl" style="${isWeak?'font-weight:700;color:var(--text)':''}">${lbl}${isWeak?' ↓':''}</span><div class="sc-track" style="flex:1"><div class="sc-fill ${fc(score)}" style="width:${score*10}%"></div></div><span class="sc-num" style="color:${tc(score)}">${score.toFixed(1)}</span></div>`;
+  });
+  h+=`<div class="ws-tips"><b>Work on: ${weakName}</b>${WS_TIPS[weakName].map(t=>`<div style="display:flex;gap:6px;margin-top:4px"><span style="opacity:.5;flex-shrink:0">•</span><span>${t}</span></div>`).join('')}</div>`;
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+// Voice input
+let recog=null,isRecording=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function initMic(){
+  if(!SR)return;
+  recog=new SR();
+  recog.continuous=true;
+  recog.interimResults=true;
+  recog.lang='en-US';
+  let base='';
+  recog.onstart=()=>{base=document.getElementById('ans').value.trim();if(base)base+=' ';};
+  recog.onresult=e=>{
+    let interim='',final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    if(final)base+=(base&&!base.endsWith(' ')?'':'')+final;
+    document.getElementById('ans').value=base+interim;
+  };
+  recog.onerror=e=>{if(e.error!=='aborted')stopMic();};
+  recog.onend=()=>{if(isRecording)stopMic();};
+}
+function toggleMic(){if(isRecording)stopMic();else startMic();}
+function startMic(){
+  if(!recog)initMic();
+  if(!recog)return;
+  isRecording=true;
+  const b=document.getElementById('micbtn');
+  b.classList.add('recording');
+  b.title='Stop recording';
+  recog.start();
+}
+function stopMic(){
+  isRecording=false;
+  const b=document.getElementById('micbtn');
+  b.classList.remove('recording');
+  b.title='Speak your answer';
+  try{recog.stop();}catch(e){}
+}
+function enInput(ph){const t=document.getElementById('ans');t.disabled=false;t.placeholder=ph||'Type your answer here...';t.value='';t.focus();document.getElementById('sbtn').disabled=false;const m=document.getElementById('micbtn');if(SR){m.disabled=false;}else{m.disabled=true;m.title='Speech recognition not supported in this browser';}}
+</script>
+</body>
+</html>
